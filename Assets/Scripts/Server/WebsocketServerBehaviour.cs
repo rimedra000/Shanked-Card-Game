@@ -2,6 +2,7 @@ using UnityEngine;
 using Unity.Collections;
 using UnityEngine.SceneManagement;
 using System.Collections.Generic;
+using System.Collections.Concurrent;
 using WebSocketSharp;
 using WebSocketSharp.Server;
 
@@ -10,6 +11,9 @@ public class WebSocketServerBehaviour : MonoBehaviour, IServerSender
     WebSocketServer wsServer;
     ServerSimulation serverSimulation;
     List<string> idList = new();
+    ConcurrentQueue<(byte[],byte)> dataQueue = new();
+
+    bool endGame;
 
 #if CLIENT
     private void Awake()
@@ -24,7 +28,7 @@ public class WebSocketServerBehaviour : MonoBehaviour, IServerSender
         serverSimulation = new(this);
         Debug.Log("Server start.");
         wsServer = new WebSocketServer(ServerConfig.HostUrl.GetLeftPart(System.UriPartial.Authority));
-        wsServer.AddWebSocketService<CardGameService>(ServerConfig.HostUrl.AbsolutePath, s => { s.idList = idList; s.serverSimulation = serverSimulation; });
+        wsServer.AddWebSocketService<CardGameService>(ServerConfig.HostUrl.AbsolutePath, s => { s.idList = idList; s.serverSimulation = serverSimulation; s.dataQueue= dataQueue;});
         wsServer.Start();
     }
 
@@ -36,18 +40,22 @@ public class WebSocketServerBehaviour : MonoBehaviour, IServerSender
 
     void Update()
     {
+        if(endGame) SceneManager.LoadScene(0);
         serverSimulation.Compute();
+        while(dataQueue.TryDequeue(out var result))
+            serverSimulation.ReceiveData(new Data(result.Item1), result.Item2);
     }
 
     public void SendData(Data data, int id)
     {
         // Debug.Log($"sending({data}) to {id}({idList[id]})");
-        wsServer.WebSocketServices[ServerConfig.HostUrl.AbsolutePath].Sessions.SendTo(data.bytes, idList[id]);
+        wsServer.WebSocketServices[ServerConfig.HostUrl.AbsolutePath].Sessions.SendToAsync(data.bytes, idList[id],_=>{});
     }
 
     public void EndGame()
     {
-        SceneManager.LoadScene(0);
+        endGame=true;
+
     }
 }
 
@@ -55,19 +63,23 @@ class CardGameService : WebSocketBehavior
 {
     public IServerSimulator serverSimulation;
     public List<string> idList;
-
+    public ConcurrentQueue<(byte[],byte)> dataQueue;
     private bool simConnected;
 
     protected override void OnMessage(MessageEventArgs e)
     {;
         if (simConnected)
         {
-            serverSimulation.ReceiveData(new Data(e.RawData), (byte)idList.IndexOf(ID));
+            dataQueue.Enqueue((e.RawData,(byte)idList.IndexOf(ID)));
         }
         else
         {
             simConnected = true;
-            Data? data = serverSimulation.NewConnection((byte)idList.IndexOf(ID), e.RawData);
+            Data? data;
+            lock (serverSimulation)
+            {
+                data = serverSimulation.NewConnection((byte)idList.IndexOf(ID), e.RawData);    
+            }
             if (data.HasValue)
             {
                 Send(data.Value.bytes);    
@@ -83,13 +95,23 @@ class CardGameService : WebSocketBehavior
     {
         if (simConnected)
         {
-            serverSimulation.PlayerDisconnect((byte)idList.IndexOf(ID));
+            lock (serverSimulation)
+            {
+                serverSimulation.PlayerDisconnect((byte)idList.IndexOf(ID));    
+            }
+            
         }
-        idList.RemoveSwapBack(ID);
+        lock (idList)
+        {
+            idList.RemoveSwapBack(ID);
+        }
     }
 
     protected override void OnOpen()
     {
-        idList.Add(ID);
+        lock (idList)
+        {
+            idList.Add(ID);    
+        }
     }
 }

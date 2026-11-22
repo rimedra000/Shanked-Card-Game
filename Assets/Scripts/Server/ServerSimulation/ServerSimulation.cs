@@ -351,9 +351,9 @@ public partial class ServerSimulation : IServerSimulator
         else
         {
             if (!player.connected) return false;
-            if(player.mainHand.Count <= 0) return true;
-            if(player.shownCards.Count <= 0) return true;
-            if(player.hiddenCards.Count <= 0) return true;
+            if(player.mainHand.Count > 0) return true;
+            if(player.shownCards.Count > 0) return true;
+            if(player.hiddenCards.Count > 0) return true;
             return false;
         }
     }

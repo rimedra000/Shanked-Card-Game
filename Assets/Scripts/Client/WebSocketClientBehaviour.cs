@@ -5,6 +5,7 @@
 using UnityEngine;
 using System;
 using System.Collections.Generic;
+using System.Collections.Concurrent;
 using WebSocketSharp;
 
 
@@ -16,7 +17,9 @@ public class WebSocketClientBehaviour : MonoBehaviour
 
     public event EventHandler<Data> onDataReceived;
 
-    Queue<Data> dataQueue = new();
+    ConcurrentQueue<Data> dataQueue = new();
+
+    bool serverDisconnect;
 
     private void Awake()
     {
@@ -28,7 +31,7 @@ public class WebSocketClientBehaviour : MonoBehaviour
         Debug.Log("client start");
         wsClient = new(ClientConfig.ConnectionUrl.ToString());
         wsClient.OnMessage += (_, e) => { dataQueue.Enqueue(new Data(e.RawData)); };
-        wsClient.OnClose += (_, _) => { UnityEngine.SceneManagement.SceneManager.LoadScene(0); };
+        wsClient.OnClose += (_, _) => { serverDisconnect= true; };
         wsClient.OnOpen += (_, _) => { byte[] name = System.Text.Encoding.UTF8.GetBytes(ClientConfig.username); wsClient.Send(name); };
         wsClient.Connect();
     }
@@ -40,16 +43,17 @@ public class WebSocketClientBehaviour : MonoBehaviour
 
     void Update()
     {
-        while (dataQueue.Count > 0)
+        if(serverDisconnect) UnityEngine.SceneManagement.SceneManager.LoadScene(0);
+        while (dataQueue.TryDequeue(out Data data))
         {
-            onDataReceived.Invoke(this, dataQueue.Dequeue());
+            onDataReceived.Invoke(this, data);
         }
     }
 
 
     public void sendData(Data data)
     {
-        wsClient.Send(data.bytes);
+        wsClient.SendAsync(data.bytes,_=>{});
     }
 }
 
