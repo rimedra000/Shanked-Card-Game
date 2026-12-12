@@ -24,7 +24,7 @@ public partial class ServerSimulation
             player.mainHand.Remove(card);
         }
 
-        GameEventData data = new GameEventData(turn, GameEvent.PlayCards, cards);
+        GameEventData data = new(turn, GameEvent.PlayCards, cards);
         SendToAll(data);
 
         DrawCards();
@@ -84,7 +84,7 @@ public partial class ServerSimulation
         if (player.mainHand.Count > 0) return false;
         if (!player.shownCards.Contains(card)) return false;
 
-        GameEventData data = new GameEventData(turn, GameEvent.MoveShownCard, new[] { card });
+        GameEventData data = new(turn, GameEvent.MoveShownCard, new[] { card });
         SendToAll(data);
 
         player.mainHand.Add(card);
@@ -99,7 +99,7 @@ public partial class ServerSimulation
         if (player.shownCards.Count > 0) return false;
         if (!player.hiddenCards.Contains(card)) return false;
 
-        GameEventData data = new GameEventData(turn, GameEvent.MoveHiddenCard, new[] { card });
+        GameEventData data = new(turn, GameEvent.MoveHiddenCard, new[] { card });
         SendToAll(data);
 
         player.mainHand.Add(card);
@@ -132,7 +132,7 @@ public partial class ServerSimulation
             }
             // Log($"i:{i} j:{j} offset:{offset} otheridx:{otherIdx}");
             players[i].mainHand = handsCopy[otherIdx];
-            GameEventData data = new GameEventData((byte)i, GameEvent.SwapHand, players[i].mainHand.ToArray());
+            GameEventData data = new((byte)i, GameEvent.SwapHand, players[i].mainHand.ToArray());
             SendToAll(data);
         }
     }
@@ -144,7 +144,7 @@ public partial class ServerSimulation
         if (cardsNeeded <= 0) return;
 
         CardStruct[] cards = drawPile.PopMany(cardsNeeded);
-        GameEventData data = new GameEventData(turn, GameEvent.DrawCards, cards);
+        GameEventData data = new(turn, GameEvent.DrawCards, cards);
         SendToAll(data);
         player.mainHand.AddRange(cards);
     }
@@ -184,7 +184,7 @@ public partial class ServerSimulation
 
     private void ClearCards(CardStruct[] cards)
     {
-        GameEventData data = new GameEventData(turn, GameEvent.ClearCards, cards);
+        GameEventData data = new(turn, GameEvent.ClearCards, cards);
         SendToAll(data);
         discardPile.PushMany(cards);
         playPile.RemoveRange(0, cards.Length);
@@ -194,7 +194,7 @@ public partial class ServerSimulation
     {
         Player player = players[id];
         CardStruct[] cards = drawPile.PopMany(3);
-        GameEventData data = new GameEventData(id, GameEvent.DealHiddenCards, cards);
+        GameEventData data = new(id, GameEvent.DealHiddenCards, cards);
         SendToAll(data);
         player.hiddenCards.AddRange(cards);
 
@@ -203,7 +203,7 @@ public partial class ServerSimulation
     {
         Player player = players[id];
         CardStruct[] cards = drawPile.PopMany(3);
-        GameEventData data = new GameEventData(id, GameEvent.DealShownCards, cards);
+        GameEventData data = new(id, GameEvent.DealShownCards, cards);
         SendToAll(data);
         player.shownCards.AddRange(cards);
 
@@ -212,7 +212,7 @@ public partial class ServerSimulation
     {
         Player player = players[id];
         CardStruct[] cards = drawPile.PopMany(3);
-        GameEventData data = new GameEventData(id, GameEvent.DealHandCards, cards);
+        GameEventData data = new(id, GameEvent.DealHandCards, cards);
         SendToAll(data);
         player.mainHand.AddRange(cards);
     }
@@ -224,7 +224,7 @@ public partial class ServerSimulation
 
         if (!player.shownCards.Contains(cards[0]) || !player.mainHand.Contains(cards[1])) return false;
 
-        GameEventData data = new GameEventData(id, GameEvent.SwapCards, cards);
+        GameEventData data = new(id, GameEvent.SwapCards, cards);
         SendToAll(data);
         player.shownCards[player.shownCards.IndexOf(cards[0])] = cards[1];
         player.mainHand[player.mainHand.IndexOf(cards[1])] = cards[0];
@@ -235,7 +235,7 @@ public partial class ServerSimulation
     {
         if (!isSetupTime) return false;
 
-        GameEventData data = new GameEventData(id, GameEvent.Ready);
+        GameEventData data = new(id, GameEvent.Ready);
         SendToAll(data);
 
         Player player = players[id];
@@ -260,7 +260,7 @@ public partial class ServerSimulation
             if (ValidCard(card.value)) return false;
         }
 
-        GameEventData data = new GameEventData(turn, GameEvent.Shanked, playPile.ToArray());
+        GameEventData data = new(turn, GameEvent.Shanked, playPile.ToArray());
         SendToAll(data);
 
         player.mainHand.AddRange(playPile);

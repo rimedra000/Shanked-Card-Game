@@ -32,7 +32,12 @@ public class WebSocketClientBehaviour : MonoBehaviour
         wsClient = new(ClientConfig.ConnectionUrl.ToString());
         wsClient.OnMessage += (_, e) => { dataQueue.Enqueue(new Data(e.RawData)); };
         wsClient.OnClose += (_, _) => { serverDisconnect= true; };
-        wsClient.OnOpen += (_, _) => { byte[] name = System.Text.Encoding.UTF8.GetBytes(ClientConfig.username); wsClient.Send(name); };
+        wsClient.OnOpen += (_, _) => {
+            byte[] bytes = new byte[ProtocolInfo.magicBytes.Length + System.Text.Encoding.UTF8.GetByteCount(ClientConfig.username)];
+            ProtocolInfo.magicBytes.CopyTo(bytes,0);
+            System.Text.Encoding.UTF8.GetBytes(ClientConfig.username).CopyTo(bytes,ProtocolInfo.magicBytes.Length);
+            wsClient.Send(bytes);
+        };
         wsClient.Connect();
     }
 
@@ -101,8 +106,10 @@ public class WebSocketClientBehaviour : MonoBehaviour
     [MonoPInvokeCallback(typeof(Action))]
     public static void JSOpenCallback()
     {
-        byte[] name = System.Text.Encoding.UTF8.GetBytes(ClientConfig.username);
-        WebSocketSend(name, name.Length);
+        byte[] bytes = new byte[ProtocolInfo.magicBytes.Length + System.Text.Encoding.UTF8.GetByteCount(ClientConfig.username)];
+        ProtocolInfo.magicBytes.CopyTo(bytes,0);
+        System.Text.Encoding.UTF8.GetBytes(ClientConfig.username).CopyTo(bytes,ProtocolInfo.magicBytes.Length);
+        WebSocketSend(bytes, bytes.Length);
     }
 
     [MonoPInvokeCallback(typeof(Action))]

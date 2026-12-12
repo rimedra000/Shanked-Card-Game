@@ -74,7 +74,6 @@ class CardGameService : WebSocketBehavior
         }
         else
         {
-            simConnected = true;
             Data? data;
             lock (serverSimulation)
             {
@@ -82,6 +81,7 @@ class CardGameService : WebSocketBehavior
             }
             if (data.HasValue)
             {
+                simConnected = true;
                 Send(data.Value.bytes);    
             }
             else

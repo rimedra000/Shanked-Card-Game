@@ -106,7 +106,7 @@ public partial class ServerSimulation : IServerSimulator
 
     private void AddPlayer(byte id, string username, byte? connectionId = null, BotHost botHost = null)
     {
-        Player player = new Player
+        Player player = new()
         {
             username = username,
             connectionIndex = connectionId,
@@ -316,7 +316,7 @@ public partial class ServerSimulation : IServerSimulator
         player.mainHand.CopyTo(playerCards);
         player.shownCards.CopyTo(playerCards, player.mainHand.Count);
         player.hiddenCards.CopyTo(playerCards, player.mainHand.Count + player.shownCards.Count);
-        OtherEventData data = new OtherEventData(id, OtherEvent.RemovePlayer, playerCards.ToByteArray());
+        OtherEventData data = new(id, OtherEvent.RemovePlayer, playerCards.ToByteArray());
         SendToAll(data);
         return;
     }
@@ -362,6 +362,11 @@ public partial class ServerSimulation : IServerSimulator
 
     public Data? NewConnection(byte connectionId, byte[] bytes)
     {
+        if (!ValidProtocol(bytes))
+        {
+            return null;
+        }
+
         if (trygetstringfrombytes(bytes, out var username))
         {
             for (byte i = 0; i < players.Length; i++)
@@ -387,6 +392,22 @@ public partial class ServerSimulation : IServerSimulator
         }
 
         return null;
+
+
+        static bool ValidProtocol(byte[] bytes)
+        {
+            if (bytes.Length < ProtocolInfo.magicBytes.Length)
+            {
+                return false;
+            }
+
+            if (bytes[0..ProtocolInfo.magicBytes.Length].Equals(ProtocolInfo.magicBytes))
+            {
+                return false;
+            }
+
+            return true;
+        }
     }
 
     public void PlayerDisconnect(byte id)

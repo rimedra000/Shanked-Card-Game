@@ -1,3 +1,6 @@
+using System;
+using System.Text;
+
 #region GameEvent
 public readonly struct GameEventData
 {
@@ -193,4 +196,21 @@ public readonly struct Data
         }
         return base.ToString();
     }
+}
+
+
+
+public static class ProtocolInfo
+{
+    public const string magicText = "SHANKED CARD GAME";
+    public const ulong protocolVersion = 0;
+    public readonly static byte[] magicBytes;
+
+    
+    static ProtocolInfo()
+    {
+        magicBytes = new byte[magicText.Length+8];
+        Encoding.ASCII.GetBytes(magicText).CopyTo(magicBytes,0);
+        BitConverter.GetBytes(protocolVersion).CopyTo(magicBytes, magicText.Length);
+    }    
 }
