@@ -498,6 +498,9 @@ PlayerSettings:
   - m_BuildTarget: Android
     m_StaticBatching: 1
     m_DynamicBatching: 0
+  - m_BuildTarget: WebGL
+    m_StaticBatching: 0
+    m_DynamicBatching: 0
   m_BuildTargetShaderSettings: []
   m_BuildTargetGraphicsJobs:
   - m_BuildTarget: WebGLSupport
@@ -807,8 +810,8 @@ PlayerSettings:
     Server: 1
   il2cppCompilerConfiguration:
     Android: 0
-    Server: 2
-    WebGL: 2
+    Server: 1
+    WebGL: 1
   il2cppCodeGeneration:
     WebGL: 0
   il2cppStacktraceInformation:
