@@ -18,6 +18,7 @@ public class Player : MonoBehaviour
     [SerializeField] private Transform shownCardsTransform;
     [SerializeField] private Transform hiddenCardsTransform;
     [SerializeField] private Button button;
+    [SerializeField] private Button pileButton;
     [SerializeField] private Button readyButton;
     [SerializeField] private PlayPile playPile;
     // [SerializeField] private WebSocketClientBehaviour clientBehaviour;
@@ -130,6 +131,7 @@ public class Player : MonoBehaviour
         SetCardsInteract(handCards,false);
         button.interactable = false;
         DeSelectAll();
+        pileButton.onClick.AddListener(PlayerConfirm);
     }
 
     private void RemovePlayer()

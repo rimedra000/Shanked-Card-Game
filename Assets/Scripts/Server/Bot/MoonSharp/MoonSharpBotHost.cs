@@ -4,6 +4,7 @@ using System;
 using MoonSharp.Interpreter.Interop;
 using MoonSharp.Interpreter.Interop.BasicDescriptors;
 using MoonSharp.Interpreter.Loaders;
+using System.Linq;
 
 public class MoonSharpBotHost : SimpleBot
 {
@@ -16,7 +17,7 @@ public class MoonSharpBotHost : SimpleBot
     private object SetupShownCards_MoonSharpFunc;
     static MoonSharpBotHost()
     {
-        // server=new MoonSharpVsCodeDebugServer().Start();
+        server=new MoonSharpVsCodeDebugServer().Start();
         Script.GlobalOptions.RethrowExceptionNested=true;
         Script.DefaultOptions.ScriptLoader = new FileSystemScriptLoader();
 
@@ -62,13 +63,12 @@ public class MoonSharpBotHost : SimpleBot
         
         username = script.Globals["username"].ToString();
         RegisterLuaFunctions();
-        // while(server.GetAttachedDebuggersByIdAndName().Count()==0);
+        // while(server.GetAttachedDebuggersByIdAndName().Any());
         void RegisterGlobals()
         {    
             script.Globals[nameof(CardValue)] = typeof(CardValue);
             script.Globals[nameof(CardSuit)] = typeof(CardSuit);
             script.Globals[nameof(CardDeck)] = typeof(CardDeck);
-            script.Globals["testfunc"]=(Action<CardStruct>) ((_)=>{while (false);});
             script.Globals["sort_cards"]=(Func<CardStruct[],CardValue[],CardStruct[]>)CardExtensions.SortCards;
         }
 

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using TMPro;
 using UnityEngine;
 
 public class PlayPile : MonoBehaviour
@@ -8,6 +9,15 @@ public class PlayPile : MonoBehaviour
 
     private List<CardObject> cards = new();
     [SerializeField] private GameObject cardPrefab;
+
+    [Header("Pile Hints")]
+    [SerializeField] private TMP_Text pileHeightText;
+    [SerializeField] private CardObject pileHeightCard;
+    [SerializeField] private TMP_Text eightCountText;
+    [SerializeField] private CardObject eightCountCard;
+    [SerializeField] private TMP_Text duplicateCountText;
+    [SerializeField] private CardObject duplicateCountCard;
+
     //private List<Card> selectedCards = new();
 
     // [SerializeField] private Vector3 selectOffset;
@@ -60,6 +70,66 @@ public class PlayPile : MonoBehaviour
                 break;
             default:
                 return;
+        }
+        UpdateHints();
+    }
+
+    private void UpdateHints()
+    {
+        if (cards.Count==0)
+        {
+            pileHeightCard.gameObject.SetActive(false);
+            pileHeightText.text="";
+            eightCountCard.gameObject.SetActive(false);
+            eightCountText.text="";
+            duplicateCountCard.gameObject.SetActive(false);
+            duplicateCountText.text="";
+            return;
+        }
+        int index=0;
+        pileHeightText.SetText("{0}",cards.Count);
+        int eightCount=0;
+        int duplicateCount=0;
+        CardValue? duplicateCardValue=null;
+        while (index<cards.Count)
+        {
+            CardValue cardValue = cards[index].cardStruct.value;
+            if(cardValue==CardValue.Eight)
+            {
+                eightCount++;
+                index++;
+                continue;
+            }
+            if (!duplicateCardValue.HasValue)
+            {
+                duplicateCardValue=cardValue;
+            }
+
+            if(cardValue==duplicateCardValue)
+            {
+                duplicateCount++;
+                index++;
+                continue;
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        pileHeightCard.gameObject.SetActive(true);
+
+        if (eightCount>0)
+        {
+            eightCountCard.gameObject.SetActive(true);
+            eightCountText.SetText("{0}",eightCount);
+        }
+
+        if (duplicateCount>0)
+        {
+            duplicateCountCard.gameObject.SetActive(true);
+            duplicateCountCard.setCardStruct(new CardStruct((CardValue)duplicateCardValue, CardSuit.Spades,CardDeck.One));
+            duplicateCountText.SetText("{0}",duplicateCount);
         }
     }
 

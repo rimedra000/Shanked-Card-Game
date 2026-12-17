@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 
 public class DrawPile : MonoBehaviour
@@ -6,13 +7,15 @@ public class DrawPile : MonoBehaviour
 
     public int cardsRemaining = 108;
     [SerializeField] private GameObject cardPrefab;
+    [SerializeField] private Transform cardsParent;
+    [SerializeField] private TMP_Text remainingCardsText;
     
     private void Start()
     {
         WebSocketClientBehaviour.instance.onDataReceived += ReceiveData;
         for (int i = 0; i < 108; i++)
         {
-            Instantiate(cardPrefab,transform);
+            Instantiate(cardPrefab,cardsParent);
         }
     }
 
@@ -30,9 +33,11 @@ public class DrawPile : MonoBehaviour
         }
 
         cardsRemaining -= gameEventData.cards.Length;
-        for (int i = transform.childCount-1; i >= cardsRemaining; i--)
+        remainingCardsText.SetText("{0}",cardsRemaining);
+        if(cardsRemaining==0) remainingCardsText.SetText("");
+        for (int i = cardsParent.childCount-1; i >= cardsRemaining; i--)
         {
-            Destroy(transform.GetChild(i).gameObject);
+            Destroy(cardsParent.GetChild(i).gameObject);
         }
     }
 
