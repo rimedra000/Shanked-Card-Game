@@ -367,7 +367,7 @@ public partial class ServerSimulation : IServerSimulator
             return null;
         }
 
-        if (trygetstringfrombytes(bytes, out var username))
+        if (trygetstringfrombytes(bytes[ProtocolInfo.magicBytes.Length..], out var username))
         {
             for (byte i = 0; i < players.Length; i++)
             {
