@@ -1,28 +1,30 @@
 using UnityEngine;
-using UnityEngine.UI;
 
 [ExecuteAlways]
+[RequireComponent(typeof(RectTransform))]
 public class HorizontalCardOverlapper : MonoBehaviour
 {
-    RectTransform rectTransform;
-    HorizontalLayoutGroup horizontalLayoutGroup;
+    private RectTransform rectTransform;
     private void Awake()
     {
-        rectTransform =GetComponent<RectTransform>();
-        horizontalLayoutGroup= GetComponent<HorizontalLayoutGroup>();
+        rectTransform=(RectTransform)transform;
     }
-
-    // Update is called once per frame
     private void OnTransformChildrenChanged()
     {
-        float sum =0;
+        RepositionCards(); 
+    }
+
+    private void RepositionCards()
+    {
+        if (rectTransform.childCount == 0) return;
+        float childWidth = ((RectTransform)rectTransform.GetChild(0)).rect.width;
+        float a = rectTransform.childCount > 1 ? (rectTransform.rect.width - childWidth) / (rectTransform.childCount - 1) : 0;
+        float offset = 0;
         foreach (RectTransform child in rectTransform)
         {
-            sum += child.rect.width;
+            var rect = child.rect;
+            child.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Left, offset, rect.width);
+            offset += a;
         }
-        var extra =rectTransform.rect.width-sum;
-        extra/=transform.childCount;
-        
-        horizontalLayoutGroup.spacing=extra;    
     }
 }

@@ -94,15 +94,15 @@ public class PlayPile : MonoBehaviour
         while (index<cards.Count)
         {
             CardValue cardValue = cards[index].cardStruct.value;
-            if(cardValue==CardValue.Eight)
-            {
-                eightCount++;
-                index++;
-                continue;
-            }
             if (!duplicateCardValue.HasValue)
             {
-                duplicateCardValue=cardValue;
+                if(cardValue==CardValue.Eight)
+                {
+                    eightCount++;
+                    index++;
+                    continue;
+                }
+                else duplicateCardValue=cardValue;
             }
 
             if(cardValue==duplicateCardValue)
@@ -123,6 +123,11 @@ public class PlayPile : MonoBehaviour
         {
             eightCountCard.gameObject.SetActive(true);
             eightCountText.SetText("{0}",eightCount);
+        }
+        else
+        {
+            eightCountCard.gameObject.SetActive(false);
+            eightCountText.text="";
         }
 
         if (duplicateCount>0)

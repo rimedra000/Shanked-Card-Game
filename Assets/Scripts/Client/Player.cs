@@ -14,9 +14,9 @@ public class Player : MonoBehaviour
     private List<CardObject> selectedCards = new ();
 
     [SerializeField] private GameObject cardPrefab;
-    [SerializeField] private Transform handCardsTransform;
-    [SerializeField] private Transform shownCardsTransform;
-    [SerializeField] private Transform hiddenCardsTransform;
+    [SerializeField] private RectTransform handCardsTransform;
+    [SerializeField] private RectTransform shownCardsTransform;
+    [SerializeField] private RectTransform hiddenCardsTransform;
     [SerializeField] private Button button;
     [SerializeField] private Button pileButton;
     [SerializeField] private Button readyButton;
@@ -31,13 +31,13 @@ public class Player : MonoBehaviour
     private bool isReady=false;
     private bool isShanked;
 
-
-
+    private float cardAspectRatio;
     private void Start()
     { 
         button.onClick.AddListener(PlayerConfirm);
         readyButton.onClick.AddListener(ReadyConfirm);
         WebSocketClientBehaviour.instance.onDataReceived += ReceiveData;
+        cardAspectRatio=cardPrefab.GetComponent<AspectRatioFitter>().aspectRatio;
     }
 
     private void ReceiveData(object _, Data data)
@@ -226,7 +226,7 @@ public class Player : MonoBehaviour
     {
         foreach (CardStruct card in cards)
         {
-            handCards.Add(MakeCard(card,handCardsTransform));
+            MakeHandCard(card);
         }
 
         SortHand();
@@ -250,7 +250,7 @@ public class Player : MonoBehaviour
     {
         foreach (CardStruct card in cards)
         {
-            handCards.Add(MakeCard(card,handCardsTransform));
+            MakeHandCard(card);
         }
         SortHand();
     }
@@ -281,7 +281,7 @@ public class Player : MonoBehaviour
         
         foreach (CardStruct card in cards)
         {
-            handCards.Add(MakeCard(card,handCardsTransform));
+            MakeHandCard(card);
         }
         SortHand();
     }
@@ -296,7 +296,7 @@ public class Player : MonoBehaviour
 
         foreach (CardStruct card in cards)
         {
-            handCards.Add(MakeCard(card,handCardsTransform));
+            MakeHandCard(card);
         }
 
         SortHand();
@@ -307,7 +307,7 @@ public class Player : MonoBehaviour
         DeSelectAll();
         CardStruct card = cards[0];
         RemoveCard(card,hiddenCards);
-        handCards.Add(MakeCard(card,handCardsTransform));
+        MakeHandCard(card);
         SetInteractablity();
     
     }
@@ -317,7 +317,7 @@ public class Player : MonoBehaviour
         DeSelectAll();
         CardStruct card = cards[0];
         RemoveCard(card,shownCards);
-        handCards.Add(MakeCard(card,handCardsTransform));
+        MakeHandCard(card);
         SetInteractablity();
         
     }
@@ -328,7 +328,24 @@ public class Player : MonoBehaviour
         foreach (CardStruct card in cards)
         {
             RemoveCard(card,handCards);
-        }   
+        }  
+        CalculateContentWidth(handCards.Count);
+    }
+
+    [SerializeField] private float cardSpacing;
+    private void CalculateContentWidth(int cardCount)
+    {
+        float cardWidth =  cardAspectRatio * ((RectTransform)handCardsTransform.parent).rect.height;
+        float cardsWidth = cardCount * (cardWidth + cardSpacing) - cardSpacing;
+        float minCardsBoxWidth = ((RectTransform)handCardsTransform.parent).rect.width;
+        if(cardsWidth<minCardsBoxWidth)cardsWidth=minCardsBoxWidth;
+        handCardsTransform.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Left,0,cardsWidth);
+    }
+    
+    private void MakeHandCard(CardStruct card)
+    {
+        CalculateContentWidth(handCards.Count+1);
+        handCards.Add(MakeCard(card, handCardsTransform));
     }
 
     private CardObject MakeCard(CardStruct card,Transform parent)
@@ -445,6 +462,7 @@ public class Player : MonoBehaviour
     }
 
     [SerializeField] private float selectOffset = 10f;
+
 
     private void DeSelectCard(CardObject card)
     {
