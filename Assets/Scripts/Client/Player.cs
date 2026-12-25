@@ -224,6 +224,7 @@ public class Player : MonoBehaviour
 
     private void Shanked(CardStruct[] cards)
     {
+        CalculateContentWidth(handCards.Count+cards.Length);
         foreach (CardStruct card in cards)
         {
             MakeHandCard(card);
@@ -248,6 +249,7 @@ public class Player : MonoBehaviour
 
     private void DealHandCards(CardStruct[] cards)
     {
+        CalculateContentWidth(cards.Length);
         foreach (CardStruct card in cards)
         {
             MakeHandCard(card);
@@ -277,8 +279,9 @@ public class Player : MonoBehaviour
 
     private void DrawCards(CardStruct[] cards)
     {
+        CalculateContentWidth(handCards.Count+cards.Length);
+        DeSelectAll();
         button.interactable=false;
-        
         foreach (CardStruct card in cards)
         {
             MakeHandCard(card);
@@ -288,6 +291,7 @@ public class Player : MonoBehaviour
 
     private void SwapHand(CardStruct[] cards)
     {
+        CalculateContentWidth(cards.Length);
         for (int i = handCardsTransform.childCount - 1; i >= 0 ; i--)
         {
             Destroy(handCardsTransform.GetChild(i).gameObject);
@@ -304,35 +308,36 @@ public class Player : MonoBehaviour
 
     private void MoveHiddenCard(CardStruct[] cards)
     {
+        CalculateContentWidth(handCards.Count+cards.Length);
         DeSelectAll();
         CardStruct card = cards[0];
         RemoveCard(card,hiddenCards);
         MakeHandCard(card);
         SetInteractablity();
-    
     }
 
     private void MoveShownCard(CardStruct[] cards)
     {
+        CalculateContentWidth(handCards.Count+cards.Length);
         DeSelectAll();
         CardStruct card = cards[0];
         RemoveCard(card,shownCards);
         MakeHandCard(card);
         SetInteractablity();
-        
     }
 
     private void PlayCards(CardStruct[] cards)
     {
+        CalculateContentWidth(handCards.Count-cards.Length);
         DeSelectAll();
         foreach (CardStruct card in cards)
         {
             RemoveCard(card,handCards);
         }  
-        CalculateContentWidth(handCards.Count);
     }
 
     [SerializeField] private float cardSpacing;
+    // [SerializeField] private HorizontalCardOverlapper horizontalCardOverlapper;
     private void CalculateContentWidth(int cardCount)
     {
         float cardWidth =  cardAspectRatio * ((RectTransform)handCardsTransform.parent).rect.height;
@@ -344,7 +349,6 @@ public class Player : MonoBehaviour
     
     private void MakeHandCard(CardStruct card)
     {
-        CalculateContentWidth(handCards.Count+1);
         handCards.Add(MakeCard(card, handCardsTransform));
     }
 

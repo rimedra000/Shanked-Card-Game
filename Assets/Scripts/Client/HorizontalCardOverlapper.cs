@@ -27,4 +27,9 @@ public class HorizontalCardOverlapper : MonoBehaviour
             offset += a;
         }
     }
+
+    private void OnRectTransformDimensionsChange()
+    {
+        RepositionCards();
+    }
 }

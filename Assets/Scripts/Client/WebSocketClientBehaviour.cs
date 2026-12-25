@@ -2,11 +2,12 @@
 #define WEB
 #endif
 #if !WEB
+// #define DELAY_DATA
 using UnityEngine;
 using System;
-using System.Collections.Generic;
 using System.Collections.Concurrent;
 using WebSocketSharp;
+using System.Collections;
 
 
 public class WebSocketClientBehaviour : MonoBehaviour
@@ -51,10 +52,21 @@ public class WebSocketClientBehaviour : MonoBehaviour
         if(serverDisconnect) UnityEngine.SceneManagement.SceneManager.LoadScene(0);
         while (dataQueue.TryDequeue(out Data data))
         {
+#if DELAY_DATA
+            StartCoroutine(nameof(DelayData),data);
+#else
             onDataReceived.Invoke(this, data);
+#endif
         }
     }
-
+#if DELAY_DATA
+    private static readonly WaitForSeconds _waitForSeconds1 = new(1);
+    IEnumerator DelayData(Data data)
+    {
+        yield return _waitForSeconds1;
+        onDataReceived.Invoke(this, data);
+    }
+#endif
 
     public void sendData(Data data)
     {
