@@ -7,7 +7,6 @@ using UnityEngine;
 using System;
 using System.Collections.Concurrent;
 using WebSocketSharp;
-using System.Collections;
 
 
 public class WebSocketClientBehaviour : MonoBehaviour
@@ -32,11 +31,12 @@ public class WebSocketClientBehaviour : MonoBehaviour
         Debug.Log("client start");
         wsClient = new(ClientConfig.ConnectionUrl.ToString());
         wsClient.OnMessage += (_, e) => { dataQueue.Enqueue(new Data(e.RawData)); };
-        wsClient.OnClose += (_, _) => { serverDisconnect= true; };
-        wsClient.OnOpen += (_, _) => {
+        wsClient.OnClose += (_, _) => { serverDisconnect = true; };
+        wsClient.OnOpen += (_, _) =>
+        {
             byte[] bytes = new byte[ProtocolInfo.magicBytes.Length + System.Text.Encoding.UTF8.GetByteCount(ClientConfig.username)];
-            ProtocolInfo.magicBytes.CopyTo(bytes,0);
-            System.Text.Encoding.UTF8.GetBytes(ClientConfig.username).CopyTo(bytes,ProtocolInfo.magicBytes.Length);
+            ProtocolInfo.magicBytes.CopyTo(bytes, 0);
+            System.Text.Encoding.UTF8.GetBytes(ClientConfig.username).CopyTo(bytes, ProtocolInfo.magicBytes.Length);
             wsClient.Send(bytes);
         };
         wsClient.Connect();
@@ -49,7 +49,7 @@ public class WebSocketClientBehaviour : MonoBehaviour
 
     void Update()
     {
-        if(serverDisconnect) UnityEngine.SceneManagement.SceneManager.LoadScene(0);
+        if (serverDisconnect) UnityEngine.SceneManagement.SceneManager.LoadScene(0);
         while (dataQueue.TryDequeue(out Data data))
         {
 #if DELAY_DATA
@@ -61,7 +61,7 @@ public class WebSocketClientBehaviour : MonoBehaviour
     }
 #if DELAY_DATA
     private static readonly WaitForSeconds _waitForSeconds1 = new(1);
-    IEnumerator DelayData(Data data)
+    System.Collections.IEnumerator DelayData(Data data)
     {
         yield return _waitForSeconds1;
         onDataReceived.Invoke(this, data);
@@ -70,7 +70,7 @@ public class WebSocketClientBehaviour : MonoBehaviour
 
     public void sendData(Data data)
     {
-        wsClient.SendAsync(data.bytes,_=>{});
+        wsClient.SendAsync(data.bytes, _ => { });
     }
 }
 

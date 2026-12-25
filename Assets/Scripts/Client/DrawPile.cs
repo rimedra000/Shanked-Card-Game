@@ -9,20 +9,20 @@ public class DrawPile : MonoBehaviour
     [SerializeField] private GameObject cardPrefab;
     [SerializeField] private Transform cardsParent;
     [SerializeField] private TMP_Text remainingCardsText;
-    
+
     private void Start()
     {
         WebSocketClientBehaviour.instance.onDataReceived += ReceiveData;
         for (int i = 0; i < 108; i++)
         {
-            Instantiate(cardPrefab,cardsParent);
+            Instantiate(cardPrefab, cardsParent);
         }
     }
 
     private void ReceiveData(object sender, Data data)
     {
-        if(!data.isGameEventData())return;
-        GameEventData gameEventData=data.GetGameEventData();
+        if (!data.isGameEventData()) return;
+        GameEventData gameEventData = data.GetGameEventData();
         GameEvent gameEvent = gameEventData.gameEvent;
         if (gameEvent != GameEvent.DrawCards &&
             gameEvent != GameEvent.DealHandCards &&
@@ -33,9 +33,9 @@ public class DrawPile : MonoBehaviour
         }
 
         cardsRemaining -= gameEventData.cards.Length;
-        remainingCardsText.SetText("{0}",cardsRemaining);
-        if(cardsRemaining==0) remainingCardsText.SetText("");
-        for (int i = cardsParent.childCount-1; i >= cardsRemaining; i--)
+        remainingCardsText.SetText("{0}", cardsRemaining);
+        if (cardsRemaining == 0) remainingCardsText.SetText("");
+        for (int i = cardsParent.childCount - 1; i >= cardsRemaining; i--)
         {
             Destroy(cardsParent.GetChild(i).gameObject);
         }
