@@ -6,15 +6,10 @@ using UnityEngine;
 
 public class DiscardPile : MonoBehaviour
 {
-    
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    
     private List<CardObject> cards = new();
-    // public static DiscardPile instance;
     [SerializeField] private GameObject cardPrefab;
 
     private void Start() {
-        // instance = this;
         WebSocketClientBehaviour.instance.onDataReceived += ReceiveData;
     }
 

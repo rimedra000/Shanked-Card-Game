@@ -2,7 +2,6 @@ using UnityEngine;
 
 public class PlayerCreator : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] private GameObject NetworkedPlayerPrefab;
     private int selfPlayerId = -1;
     void Start()
@@ -21,7 +20,6 @@ public class PlayerCreator : MonoBehaviour
         NetworkedPlayer networkedPlayer = Instantiate(NetworkedPlayerPrefab, transform).GetComponent<NetworkedPlayer>();
         //TODO: sort players by turn order
         //TODO: show self's place in turn order
-        // networkedPlayer.transform.SetSiblingIndex
         networkedPlayer.playerID = otherEventData.miscData;
         networkedPlayer.SetName(System.Text.Encoding.UTF8.GetString(otherEventData.miscBytes));
     }

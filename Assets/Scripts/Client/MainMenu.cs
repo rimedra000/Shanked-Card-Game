@@ -33,16 +33,6 @@ public class MainMenu : MonoBehaviour
         {
             playButton.interactable=false;
         }
-        
-        // if(!NetworkEndpoint.TryParse(url,ClientConfig.networkEndpoint.Port,out NetworkEndpoint endpoint))
-        // {
-        //     playButton.interactable=false;
-        // }
-        // else
-        // {
-        //     ClientConfig.networkEndpoint=endpoint;
-        
-        // }
     }
 
     public void SetName(string name)
@@ -54,7 +44,6 @@ public class MainMenu : MonoBehaviour
 #if SERVER
     public void Host()
     {
-        // ClientConfig.networkEndpoint=NetworkEndpoint.LoopbackIpv4.WithPort(ClientConfig.networkEndpoint.Port);
         ClientConfig.ConnectionUrl=new("ws://localhost:" + ClientConfig.HostUrl.Port.ToString() + ClientConfig.HostUrl.AbsolutePath);
         SceneManager.LoadScene(2);
     }

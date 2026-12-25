@@ -1,14 +1,11 @@
 using System;
 using System.Collections.Generic;
 using TMPro;
-
-// using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class NetworkedPlayer : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     private List<CardObject> handCards = new(3);
     private List<CardObject> hiddenCards = new (3);
     private List<CardObject> shownCards = new (3);

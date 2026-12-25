@@ -6,7 +6,6 @@ using UnityEngine;
 
 public class PlayPile : MonoBehaviour
 {
-
     private List<CardObject> cards = new();
     [SerializeField] private GameObject cardPrefab;
 
@@ -17,28 +16,6 @@ public class PlayPile : MonoBehaviour
     [SerializeField] private CardObject eightCountCard;
     [SerializeField] private TMP_Text duplicateCountText;
     [SerializeField] private CardObject duplicateCountCard;
-
-    //private List<Card> selectedCards = new();
-
-    // [SerializeField] private Vector3 selectOffset;
-
-    // private DiscardPile discardPile;
-
-    // public static PlayPile instance;
-
-    // private Player[] cardHands;
-    // private bool[] a;
-
-
-    // private int cardHandIndex=0;
-
-    private void Awake()
-    {
-        // instance=this;
-        // cardHands=FindObjectsByType<Player>(FindObjectsSortMode.None);
-        // GameManager.playPile=this;
-
-    }
 
     private void ReceiveData(object _, Data data)
     {
@@ -72,6 +49,7 @@ public class PlayPile : MonoBehaviour
             default:
                 return;
         }
+        
         UpdateHints();
     }
 
@@ -151,7 +129,6 @@ public class PlayPile : MonoBehaviour
     private void Start()
     {
         WebSocketClientBehaviour.instance.onDataReceived += ReceiveData;
-        // cardHands[cardHandIndex].StartTurn();
     }
 
 
@@ -175,7 +152,5 @@ public class PlayPile : MonoBehaviour
             return card.IsGreaterThanOrEqualTo(comparisonCard);
         }
     }
-
-
 
 }

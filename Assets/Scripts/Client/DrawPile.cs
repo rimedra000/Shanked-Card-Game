@@ -3,8 +3,6 @@ using UnityEngine;
 
 public class DrawPile : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-
     public int cardsRemaining = 108;
     [SerializeField] private GameObject cardPrefab;
     [SerializeField] private Transform cardsParent;

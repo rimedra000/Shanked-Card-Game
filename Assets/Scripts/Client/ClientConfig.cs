@@ -21,9 +21,6 @@ public static class ClientConfig
         CardValue.Three,
         CardValue.Two
     };
-    // public static DrawPile drawPile;
-    // public static DiscardPile discardPile;
-    // public static long connectionID =0;
 
     public static Sprite getSpriteFromCardStruct(CardStruct cardStruct)
     {
@@ -68,22 +65,7 @@ public static class ClientConfig
 
         });
 
-        // for (int i = 1; i < args.Length; i++)
-        // {
-        //     string arg = args[i];
-        //     if(arg.StartsWith("-"))arg = arg[1..];
-        //     arg=arg.ToLower();
-        //     if (arg.StartsWith("url"))
-        //     {
-        //         var sub = arg[3..];    
-        //         ConnectionUrl=arg;
-        //     }
-
-        // }
-
-
-
-        void ifArg(string cond, System.Action<string> action)
+        void ifArg(string cond, Action<string> action)
         {
             for (int argIndex = 0; argIndex < args.Length; argIndex++)
             {

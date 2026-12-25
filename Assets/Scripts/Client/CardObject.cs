@@ -4,15 +4,10 @@ using UnityEngine.UI;
 
 public class CardObject : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-
-
     [SerializeField] private Image image;
     [SerializeField] public Button button;
     public event EventHandler onSelected;
-
     public CardStruct cardStruct { get; private set; }
-
 
     void Awake()
     {
@@ -25,9 +20,7 @@ public class CardObject : MonoBehaviour
 
     private void OnClick()
     {
-        // throw new NotImplementedException();
         onSelected.Invoke(this, null);
-
     }
 
     public void setCardStruct(CardStruct card)

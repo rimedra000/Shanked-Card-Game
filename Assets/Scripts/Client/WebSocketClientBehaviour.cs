@@ -1,6 +1,7 @@
 #if UNITY_WEBGL && !UNITY_EDITOR
 #define WEB
 #endif
+// #define WEB
 #if !WEB
 // #define DELAY_DATA
 using UnityEngine;
@@ -112,15 +113,14 @@ public class WebSocketClientBehaviour : MonoBehaviour
     [MonoPInvokeCallback(typeof(Action<byte[], int>))]
     public static void JSMessageCallBack([MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.U1, SizeParamIndex = 1)] byte[] bytes, int bytesLength)
     {
-        // Debug.Log(str);
         instance.onDataReceived.Invoke(instance, new Data(bytes));
     }
     [MonoPInvokeCallback(typeof(Action))]
     public static void JSOpenCallback()
     {
         byte[] bytes = new byte[ProtocolInfo.magicBytes.Length + System.Text.Encoding.UTF8.GetByteCount(ClientConfig.username)];
-        ProtocolInfo.magicBytes.CopyTo(bytes,0);
-        System.Text.Encoding.UTF8.GetBytes(ClientConfig.username).CopyTo(bytes,ProtocolInfo.magicBytes.Length);
+        ProtocolInfo.magicBytes.CopyTo(bytes, 0);
+        System.Text.Encoding.UTF8.GetBytes(ClientConfig.username).CopyTo(bytes, ProtocolInfo.magicBytes.Length);
         WebSocketSend(bytes, bytes.Length);
     }
 
@@ -133,7 +133,6 @@ public class WebSocketClientBehaviour : MonoBehaviour
     public void sendData(Data data)
     {
         WebSocketSend(data.bytes, data.bytes.Length);
-        // wsClient.Send(data.bytes);
     }
 }
 #endif
