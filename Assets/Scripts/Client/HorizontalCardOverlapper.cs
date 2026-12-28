@@ -16,6 +16,7 @@ public class HorizontalCardOverlapper : MonoBehaviour
 
     private void RepositionCards()
     {
+        if(rectTransform==null) rectTransform=(RectTransform)transform;
         if (rectTransform.childCount == 0) return;
         float childWidth = ((RectTransform)rectTransform.GetChild(0)).rect.width;
         float a = rectTransform.childCount > 1 ? (rectTransform.rect.width - childWidth) / (rectTransform.childCount - 1) : 0;

@@ -35,7 +35,7 @@ game rules:
 
 
 dependencies: 
-    Unity 6000.3.28f1
+    Unity 6000.3.31f1
     MoonSharp (https://github.com/moonsharp-devs/moonsharp)
             org.moonsharp.moonsharp (3.0.0-beta.1)
             org.moonsharp.debugger.vscode (3.0.0-beta.1)
